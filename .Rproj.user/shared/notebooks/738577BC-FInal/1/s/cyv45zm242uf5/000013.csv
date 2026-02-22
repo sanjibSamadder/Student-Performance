@@ -1,0 +1,6 @@
+"0","# Clean column names (convert to snake_case) and store in new dataframe"
+"0","df <- df_raw %>%"
+"0","  clean_names()"
+"0",""
+"0","# Display cleaned data"
+"0","head(df, 5)"

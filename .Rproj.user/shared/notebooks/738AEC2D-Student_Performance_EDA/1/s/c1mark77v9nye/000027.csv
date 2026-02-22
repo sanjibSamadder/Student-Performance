@@ -1,0 +1,11 @@
+"0","# Bingo 
+extra_ordinary_sudnets |> 
+  group_by(family_income) |>
+  summarise(count = n()) |>
+  mutate(percentage = count / sum(count) * 100)
+"
+"0",""
+"0","non_extra_ordinary_sudnets |> "
+"0","  group_by(family_income) |>"
+"0","  summarise(count = n()) |>"
+"0","  mutate(percentage = count / sum(count) * 100)"

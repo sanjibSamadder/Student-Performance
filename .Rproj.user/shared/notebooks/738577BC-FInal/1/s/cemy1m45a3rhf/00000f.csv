@@ -1,0 +1,76 @@
+"0","cat(""========================================\n"")"
+"1","========================================
+"
+"0","cat(""          KEY FINDINGS SUMMARY          \n"")"
+"1","          KEY FINDINGS SUMMARY          
+"
+"0","cat(""========================================\n\n"")"
+"1","========================================
+
+"
+"0","cat(""1. Extraordinary students (study 10-30 hrs, score ≥80):"", "
+"0","    nrow(extra_ordinary_students), ""students\n\n"")"
+"1","1. Extraordinary students (study 10-30 hrs, score ≥80):"
+"1"," "
+"1","43"
+"1"," "
+"1","students
+
+"
+"0","cat(""2. Sleep impact:\n"")"
+"1","2. Sleep impact:
+"
+"0","cat(""   - Extraordinary students avg sleep:"", round(mean(extra_ordinary_students$sleep_hours), 2), ""hrs\n"")"
+"1","   - Extraordinary students avg sleep:"
+"1"," "
+"1","6.86"
+"1"," "
+"1","hrs
+"
+"0","cat(""   - Non-extraordinary avg sleep:"", round(mean(non_extra_ordinary_students$sleep_hours), 2), ""hrs\n\n"")"
+"1","   - Non-extraordinary avg sleep:"
+"1"," "
+"1","7.03"
+"1"," "
+"1","hrs
+
+"
+"0","cat(""3. Attendance impact:\n"")"
+"1","3. Attendance impact:
+"
+"0","cat(""   - Extraordinary students avg attendance:"", round(mean(extra_ordinary_students$attendance), 2), ""%\n"")"
+"1","   - Extraordinary students avg attendance:"
+"1"," "
+"1","80.09"
+"1"," "
+"1","%
+"
+"0","cat(""   - Non-extraordinary avg attendance:"", round(mean(non_extra_ordinary_students$attendance), 2), ""%\n\n"")"
+"1","   - Non-extraordinary avg attendance:"
+"1"," "
+"1","79.98"
+"1"," "
+"1","%
+
+"
+"0","cat(""4. Teacher quality matters significantly\n\n"")"
+"1","4. Teacher quality matters significantly
+
+"
+"0","cat(""5. Model performance on test data:\n"")"
+"1","5. Model performance on test data:
+"
+"0","cat(""   - RMSE:"", round(test_rmse, 3), ""\n"")"
+"1","   - RMSE:"
+"1"," "
+"1","1.63"
+"1"," "
+"1","
+"
+"0","cat(""   - R-squared:"", round(test_r2, 3), ""\n"")"
+"1","   - R-squared:"
+"1"," "
+"1","0.764"
+"1"," "
+"1","
+"

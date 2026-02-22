@@ -1,0 +1,4 @@
+"0","non_extra_ordinary_students |> "
+"0","  group_by(teacher_quality) |>"
+"0","  summarise(count = n()) |>"
+"0","  mutate(percentage = count / sum(count) * 100)"

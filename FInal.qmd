@@ -1,0 +1,249 @@
+---
+title: "Predicting Exam Scores: A Regression Analysis of Study Habits, Attendance, and Support Systems"
+author: "Sanjib Samadder"
+date: "February 2026"
+output: 
+  format: pdf
+  pdf_document:
+    toc: true
+    number_sections: true
+header-includes:
+  - \usepackage{titlesec}
+  - \titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}[{\titlerule[0.8pt]}]
+  - \titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}[{\titlerule[0.5pt]}]
+geometry: margin=1in
+fontsize: 11pt
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+# 1. LIBRARY LOAD
+
+```{r library-load, echo=TRUE}
+# Load required libraries for data manipulation and visualization
+library(tidyverse)   # For data manipulation and ggplot2
+library(janitor)     # For cleaning column names
+library(dplyr)       # For data manipulation
+library(readr)       # For reading CSV files
+library(ggplot2)     # For visualization
+library(caret)       # For train-test split
+```
+
+# 2. DATA LOADING
+
+```{r data-load, echo=TRUE}
+# Load the raw dataset
+df_raw <- read_csv("StudentPerformanceFactors.csv")
+
+# Display the raw data
+df_raw
+```
+
+# 3. DATA CLEANING
+
+```{r data-cleaning, echo=TRUE}
+# Clean column names (convert to snake_case) and store in new dataframe
+df <- df_raw %>%
+  clean_names()
+
+# Display cleaned data
+head(df, 5)
+```
+
+# 4. EXPLORATORY DATA ANALYSIS (EDA)
+
+```{r}
+
+library(knitr)
+
+# Get summary and convert to table format
+summary(df)
+
+
+
+# Visualization: Exam Score vs Hours Studied by Peer Influence
+ggplot(df, aes(x = hours_studied, y = exam_score, color = parental_involvement)) +
+  geom_point(size = 1.2, alpha = 0.6) +
+  geom_smooth(method = "lm", se = FALSE) +
+  theme_minimal() +
+  labs(title = "Exam Score vs Hours Studied by Peer Influence",
+       x = "Hours Studied",
+       y = "Exam Score",
+       color = "Parental involvemen")
+
+
+
+```
+
+# 5. STUDENT SEGMENTATION ANALYSIS
+
+## 5.1 STUDENT SEGMENTATION
+
+```{r student-segmentation, echo=TRUE}
+# Identify extraordinary students (high study hours AND high exam scores)
+extra_ordinary_students <- df |> 
+  filter(hours_studied >= 10 & hours_studied <= 30 & exam_score >= 80)
+
+# Identify non-extraordinary students (everyone else)
+non_extra_ordinary_students <- df |> 
+  filter(!(hours_studied >= 10 & hours_studied <= 30 & exam_score >= 80))
+
+```
+
+## 5.2 STUDENT SEGMENTATION - TEACHER QUALITY - EXTRAORDINARY STUDENT
+
+```{r}
+extra_ordinary_students |> 
+  group_by(teacher_quality) |>
+  summarise(count = n()) |>
+  mutate(percentage = count / sum(count) * 100)
+```
+
+## 5.2 STUDENT SEGMENTATION - TEACHER QUALITY - EXTRAORDINARY STUDENT
+```{r}
+non_extra_ordinary_students |> 
+  group_by(teacher_quality) |>
+  summarise(count = n()) |>
+  mutate(percentage = count / sum(count) * 100)
+```
+** Clearly we can see extra_ordinary_students set has 37% high quality teacher than non_extra_ordinary_students (29%)
+
+## 6.1 STUDENT SEGMENTATION - FAMILY INCOME - EXTRAORDINARY STUDENT
+
+```{r}
+extra_ordinary_students |> 
+  group_by(family_income) |>
+  summarise(count = n()) |>
+  mutate(percentage = count / sum(count) * 100)
+```
+
+## 6.2 STUDENT SEGMENTATION - FAMILY INCOME - EXTRAORDINARY STUDENT
+```{r}
+non_extra_ordinary_students |> 
+  group_by(family_income) |>
+  summarise(count = n()) |>
+  mutate(percentage = count / sum(count) * 100)
+```
+
+** Clearly we can see extra_ordinary_students set has more family income than non_extra_ordinary_students
+
+# 7. LINEAR REGRESSION MODELING
+
+```{r linear-model, echo=TRUE}
+# Create linear regression model for non-extraordinary students
+model <- lm(exam_score ~ hours_studied + attendance + 
+            physical_activity + tutoring_sessions + previous_scores, 
+            data = non_extra_ordinary_students)
+
+# View model summary
+summary(model)
+```
+## 7.2 Key Insights 
+
+1. **Tutoring sessions have the strongest impact** - Each additional tutoring session increases exam scores by 0.49 points, making it the most effective intervention
+
+2. **Hours studied and attendance are nearly equal in importance** - Both show strong positive effects (0.29 and 0.20 points per unit increase)
+
+3. **All five factors are highly significant** (p < 0.001) - Hours studied, attendance, physical activity, tutoring sessions, and previous scores all matter
+
+4. **Excellent model fit** - The model explains 77.6% of the variance in exam scores (R² = 0.776)
+
+5. **Physical activity shows moderate but significant impact** - Each unit increase adds 0.18 points to exam scores
+
+6. **Previous scores have the smallest (but still significant) effect** - Only 0.05 points per previous score point
+
+
+# 8. TRAIN-TEST SPLIT AND MODEL VALIDATION
+
+```{r train-test-split, echo=TRUE}
+## 8.1 Create 80/20 Train-Test Split
+set.seed(123)  # For reproducibility
+
+train_index <- createDataPartition(non_extra_ordinary_students$exam_score, 
+                                    p = 0.8, 
+                                    list = FALSE)
+
+train_data <- non_extra_ordinary_students[train_index, ]
+test_data <- non_extra_ordinary_students[-train_index, ]
+
+# Display split sizes
+cat("Training data rows:", nrow(train_data), "\n")
+cat("Testing data rows:", nrow(test_data), "\n")
+cat("Total:", nrow(train_data) + nrow(test_data), "=", nrow(non_extra_ordinary_students), "\n\n")
+
+## 8.2 Train Model on 80% Data
+train_model <- lm(exam_score ~ hours_studied + attendance + 
+                  physical_activity + tutoring_sessions + previous_scores, 
+                  data = train_data)
+
+## 8.3 Full Model on All Data (for comparison)
+full_model <- lm(exam_score ~ hours_studied + attendance + 
+                 physical_activity + tutoring_sessions + previous_scores, 
+                 data = non_extra_ordinary_students)
+```
+
+# 9. MODEL COMPARISON
+
+```{r model-comparison, echo=TRUE}
+# Compare coefficients between full model and train model
+comparison <- data.frame(
+  Variable = names(coef(full_model)),
+  Full_Model = round(coef(full_model), 4),
+  Train_Model = round(coef(train_model), 4),
+  Difference = round(coef(full_model) - coef(train_model), 4)
+)
+
+# Display comparison
+print(comparison)
+```
+## 9.2 Model Key Insights 
+
+1. **Models are highly consistent** — All coefficients show minimal differences between full and training datasets (all differences < 0.01), indicating the model is stable and not overfitting
+
+2. **Physical activity shows the only notable variation** — It's the only predictor with a difference > 0.01, with slightly lower impact in the full model (0.179) compared to training (0.189)
+
+3. **Tutoring sessions remain the strongest predictor** — Both models agree that tutoring sessions have the largest coefficient (~0.49), followed by hours studied (~0.29) and attendance (~0.20)
+
+
+
+# 10. MODEL PERFORMANCE EVALUATION
+
+```{r model-evaluation, echo=TRUE}
+# Make predictions on test data
+predictions <- predict(train_model, newdata = test_data)
+
+# Calculate RMSE (Root Mean Square Error)
+test_rmse <- sqrt(mean((test_data$exam_score - predictions)^2))
+cat("Test RMSE:", round(test_rmse, 3))
+
+# Calculate R-squared on test data
+test_r2 <- 1 - sum((test_data$exam_score - predictions)^2) / 
+                sum((test_data$exam_score - mean(test_data$exam_score))^2)
+cat("\nTest R-squared:", round(test_r2, 3))
+```
+
+# 11. KEY FINDINGS SUMMARY
+
+```{r summary, echo=FALSE}
+cat("========================================\n")
+cat("          KEY FINDINGS SUMMARY          \n")
+cat("========================================\n\n")
+
+cat("1. Extraordinary students (study 10-30 hrs, score ≥80):", 
+    nrow(extra_ordinary_students), "students\n\n")
+
+cat("2. Sleep impact:\n")
+cat("   - Extraordinary students avg sleep:", round(mean(extra_ordinary_students$sleep_hours), 2), "hrs\n")
+cat("   - Non-extraordinary avg sleep:", round(mean(non_extra_ordinary_students$sleep_hours), 2), "hrs\n\n")
+
+cat("3. Attendance impact:\n")
+cat("   - Extraordinary students avg attendance:", round(mean(extra_ordinary_students$attendance), 2), "%\n")
+cat("   - Non-extraordinary avg attendance:", round(mean(non_extra_ordinary_students$attendance), 2), "%\n\n")
+
+cat("4. Teacher quality matters significantly\n\n")
+cat("5. Model performance on test data:\n")
+cat("   - RMSE:", round(test_rmse, 3), "\n")
+cat("   - R-squared:", round(test_r2, 3), "\n")
+```

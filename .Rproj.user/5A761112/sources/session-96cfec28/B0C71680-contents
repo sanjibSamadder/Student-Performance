@@ -1,0 +1,213 @@
+---
+title: "Student_Performance_EDA"
+output: html_document
+---
+
+# Library Load 
+```{r}
+library(tidyverse) 
+library(janitor)
+library(dplyr)
+library(readr)
+library(ggplot2)
+```
+
+
+# Dataset load 
+```{r}
+df_raw = read_csv("StudentPerformanceFactors.csv")
+df_raw
+```
+
+#cleaning Data
+```{r}
+df <- df_raw %>%
+  clean_names()
+
+
+df
+
+```
+
+
+# Understanding Data
+
+```{r}
+str(df_raw)
+summary(df_raw$Exam_Score)
+summary(df$Hours_Studied)
+
+
+ggplot(df, aes(x = hours_studied, y = exam_score, color = peer_influence)) +
+  geom_point(size = 1.2, alpha = 0.6) +  # Add transparency
+  geom_smooth(method = "lm", se = FALSE) +  # Add trend lines
+  theme_minimal() +  # Cleaner theme
+  labs(title = "Exam Score vs Hours Studied by Peer Influence",
+       x = "Hours Studied",
+       y = "Exam Score",
+       color = "Peer Influence")
+
+
+ggplot(non_extra_ordinary_sudnets, aes(x = tutoring_sessions, y = exam_score, color = teacher_quality)) +
+  geom_point(size = 1.2, alpha = 0.6) +  # Add transparency
+  geom_smooth(method = "lm", se = FALSE) +  # Add trend lines
+  theme_minimal() +  # Cleaner theme
+  labs(title = "Exam Score vs Hours Studied by Peer Influence",
+       x = "Hours Studied",
+       y = "Exam Score",
+       color = "Peer Influence")
+
+
+extra_ordinary_sudnets <- df |> filter(hours_studied >= 10 & hours_studied <= 30 & exam_score >= 80)
+nrow(extra_ordinary_sudnets)
+non_extra_ordinary_sudnets <-df|> filter(!(hours_studied >= 10 & hours_studied <= 30 & exam_score >= 80))
+nrow(non_extra_ordinary_sudnets)
+nrow(df) == nrow(extra_ordinary_sudnets) + nrow(non_extra_ordinary_sudnets)
+```
+# Understanding Extra Ordinary Students
+
+```{r}
+str(df)
+```
+
+# Understanding Extra Ordinary Students
+
+```{r}
+mean(extra_ordinary_sudnets$sleep_hours)
+mean(non_extra_ordinary_sudnets$sleep_hours)
+
+
+mean(extra_ordinary_sudnets$attendance)
+mean(non_extra_ordinary_sudnets$attendance)
+
+
+mean(extra_ordinary_sudnets$physical_activity)
+mean(non_extra_ordinary_sudnets$physical_activity)
+
+extra_ordinary_sudnets |> 
+  group_by(parental_education_level) |>
+  summarise(count = n()) |>
+  mutate(percentage = count / sum(count) * 100)
+
+non_extra_ordinary_sudnets |> 
+  group_by(parental_education_level) |>
+  summarise(count = n()) |>
+  mutate(percentage = count / sum(count) * 100)
+
+
+
+extra_ordinary_sudnets |> 
+  group_by(distance_from_home) |>
+  summarise(count = n()) |>
+  mutate(percentage = count / sum(count) * 100)
+
+non_extra_ordinary_sudnets |> 
+  group_by(distance_from_home) |>
+  summarise(count = n()) |>
+  mutate(percentage = count / sum(count) * 100)
+
+
+# Bingo 
+extra_ordinary_sudnets |> 
+  group_by(teacher_quality) |>
+  summarise(count = n()) |>
+  mutate(percentage = count / sum(count) * 100)
+
+non_extra_ordinary_sudnets |> 
+  group_by(teacher_quality) |>
+  summarise(count = n()) |>
+  mutate(percentage = count / sum(count) * 100)
+
+# Bingo 
+extra_ordinary_sudnets |> 
+  group_by(family_income) |>
+  summarise(count = n()) |>
+  mutate(percentage = count / sum(count) * 100)
+
+non_extra_ordinary_sudnets |> 
+  group_by(family_income) |>
+  summarise(count = n()) |>
+  mutate(percentage = count / sum(count) * 100)
+
+
+
+```
+
+
+```{r}
+# Create the model
+model <- lm(exam_score ~ hours_studied + attendance + physical_activity + tutoring_sessions + previous_scores, data = non_extra_ordinary_sudnets)
+
+# View summary of results
+summary(model)
+```
+```{r}
+# Load required library
+library(caret)
+
+# Set seed for reproducibility
+set.seed(123)
+
+# Create 80/20 split
+train_index <- createDataPartition(non_extra_ordinary_sudnets$exam_score, 
+                                    p = 0.8, 
+                                    list = FALSE)
+
+train_data <- non_extra_ordinary_sudnets[train_index, ]
+test_data <- non_extra_ordinary_sudnets[-train_index, ]
+
+# Check sizes
+cat("Training data rows:", nrow(train_data), "\n")
+cat("Testing data rows:", nrow(test_data), "\n")
+cat("Total:", nrow(train_data) + nrow(test_data), "=", nrow(non_extra_ordinary_sudnets))
+
+
+
+model <- lm(exam_score ~ hours_studied + attendance + 
+            physical_activity + tutoring_sessions + previous_scores, 
+            data = non_extra_ordinary_sudnets)
+
+# View results
+summary(model)
+
+
+
+
+
+```
+
+
+```{r}
+# 1. TRAIN-TEST SPLIT
+set.seed(123)
+library(caret)
+
+train_index <- createDataPartition(non_extra_ordinary_sudnets$exam_score, p = 0.8, list = FALSE)
+train_data <- non_extra_ordinary_sudnets[train_index, ]
+test_data <- non_extra_ordinary_sudnets[-train_index, ]
+
+# 2. FULL MODEL (all data)
+full_model <- lm(exam_score ~ hours_studied + attendance + physical_activity + 
+                   tutoring_sessions + previous_scores, data = non_extra_ordinary_sudnets)
+
+# 3. TRAIN MODEL (80% data)
+train_model <- lm(exam_score ~ hours_studied + attendance + physical_activity + 
+                    tutoring_sessions + previous_scores, data = train_data)
+
+# 4. COMPARE COEFFICIENTS
+comparison <- data.frame(
+  Variable = names(coef(full_model)),
+  Full_Model = round(coef(full_model), 4),
+  Train_Model = round(coef(train_model), 4),
+  Difference = round(coef(full_model) - coef(train_model), 4)
+)
+
+# 5. VIEW COMPARISON
+print(comparison)
+
+# 6. QUICK TEST METRIC (optional)
+predictions <- predict(train_model, newdata = test_data)
+test_rmse <- sqrt(mean((test_data$exam_score - predictions)^2))
+cat("\nTest RMSE:", round(test_rmse, 3))
+```
+

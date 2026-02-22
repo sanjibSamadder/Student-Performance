@@ -1,0 +1,7 @@
+"0","# Load required libraries for data manipulation and visualization"
+"0","library(tidyverse)   # For data manipulation and ggplot2"
+"0","library(janitor)     # For cleaning column names"
+"0","library(dplyr)       # For data manipulation"
+"0","library(readr)       # For reading CSV files"
+"0","library(ggplot2)     # For visualization"
+"0","library(caret)       # For train-test split"
